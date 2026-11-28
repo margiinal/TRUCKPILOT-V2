@@ -48,6 +48,9 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 #printSheet .instruction{text-align:center;font-size:7px;font-weight:700;height:13px}
 #printSheet .row-label{width:23%!important;max-width:23%!important;box-sizing:border-box!important;font-weight:900!important;text-align:left!important;white-space:normal!important;overflow:hidden!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.05!important;padding:2px 3px!important;font-size:10px!important;vertical-align:middle!important}
 #printSheet .data-cell{text-align:center;font-weight:700;height:25px;white-space:nowrap;overflow:hidden;line-height:1.1}
+#printSheet .ref-content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+#printSheet .ref-main{font-size:10px;font-weight:900;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:clip}
+#printSheet .ref-seal{font-size:7px;font-weight:700;line-height:1;color:#222;max-width:100%;overflow:hidden;text-overflow:clip}
 #printSheet .vehicle{white-space:nowrap;overflow:hidden;line-height:1.1}
 #printSheet .unused{background-color:#ededed!important;background-image:linear-gradient(to bottom right,transparent calc(50% - .4px),#737373 50%,transparent calc(50% + .4px))!important;color:#555!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #printSheet .active-col{background:#fff!important;color:#000!important;font-weight:900!important;border-left:2px solid #000!important;border-right:2px solid #000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -149,6 +152,7 @@ function buildPrintSheet(records){
  const makeTable=d=>{
   const active=['Entrée plein','Entrée vide','Sortie plein','Sortie vide'].indexOf(d.movement);
   const row=(n,label,value)=>'<tr><td class="row-label">'+n+' '+label+'</td>'+heads.map((_,i)=>'<td class="data-cell '+(i===active?'active-col':'unused')+'">'+(i===active?esc(value):'')+'</td>').join('')+'</tr>';
+  const rowReference=(n,label,reference,seal)=>'<tr><td class="row-label">'+n+' '+label+'</td>'+heads.map((_,i)=>'<td class="data-cell '+(i===active?'active-col':'unused')+'">'+(i===active?'<div class="ref-content">'+(reference?'<div class="ref-main">'+esc(reference)+'</div>':'')+(seal?'<div class="ref-seal">PLOMB : '+esc(seal)+'</div>':'')+'</div>':'')+'</td>').join('')+'</tr>';
   const chars=[...d.container.padEnd(11,' ').slice(0,11)].map((ch,i)=>'<td class="container-char">'+(ch===' '?'&nbsp;':esc(ch))+'</td>'+([3,9].includes(i)?'<td class="container-gap" aria-hidden="true"></td>':'')).join('');
   return '<table><colgroup><col style="width:23%"><col style="width:19.25%"><col style="width:19.25%"><col style="width:19.25%"><col style="width:19.25%"></colgroup>'+
   '<tr><td class="brand" rowspan="2">TRANSPORTS<small>LOUIS &amp; FILS</small></td><td class="main-title" colspan="4">AVIS DE MOUVEMENT PORTUAIRE</td></tr>'+
@@ -158,7 +162,7 @@ function buildPrintSheet(records){
   '<tr><td style="border:0"></td><td class="instruction" colspan="4">LE TRANSPORTEUR DOIT SE CONFORMER AUX INSTRUCTIONS PORTÉES PAR LE DONNEUR D’ORDRE</td></tr>'+
   row('1','TERMINAL',d.terminal)+row('2','DONNEUR D’ORDRE',d.donor)+row('3','TRANSPORTEUR',d.carrier)+
   '<tr class="container-row"><td class="row-label">4 CONTENEUR</td><td colspan="4"><table style="width:100%;border:0;border-collapse:collapse"><tr>'+chars+'</tr></table></td></tr>'+
-  row('5','TAILLE (20’/40’)',d.size)+row('6','ARMEMENT / LIGNE',d.line)+row('7','CONSIGNATAIRE',d.consignee)+row('8','RÉFÉRENCE / PLOMB',[d.reference,((d.seal||byId('seal')?.value||'').trim())?('PLOMB : '+(d.seal||byId('seal').value).trim()):''].filter(Boolean).join(' · '))+row('9','DESTINATION',d.destination)+row('10','NAVIRE / VOYAGE',[d.ship,d.voyage].filter(Boolean).join(' / '))+row('11','PORT DE DÉCHARGEMENT',d.discharge)+row('12','POIDS BRUT',d.weight?d.weight+' kg':'')+
+  row('5','TAILLE (20’/40’)',d.size)+row('6','ARMEMENT / LIGNE',d.line)+row('7','CONSIGNATAIRE',d.consignee)+rowReference('8','RÉFÉRENCE',d.reference,(d.seal||byId('seal')?.value||'').trim())+row('9','DESTINATION',d.destination)+row('10','NAVIRE / VOYAGE',[d.ship,d.voyage].filter(Boolean).join(' / '))+row('11','PORT DE DÉCHARGEMENT',d.discharge)+row('12','POIDS BRUT',d.weight?d.weight+' kg':'')+
   '<tr><td class="footnote" colspan="5">Les colonnes grisées ne sont pas utilisées. Le numéro de conteneur est réparti caractère par caractère sur toute la largeur.</td></tr></table>';
  };
  byId('printSheet').innerHTML=docs.map((d,i)=>'<section class="print-copy '+(docs.length===1?'single':(i===0?'with-divider':''))+'">'+makeTable(d)+'</section>').join('');
