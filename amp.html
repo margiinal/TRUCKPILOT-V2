@@ -42,6 +42,7 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 #printSheet .container-row td{height:40px;padding:0;text-align:center;font-weight:900}
 #printSheet .container-row .row-label{padding:5px 6px;text-align:left}
 #printSheet .container-char{font-size:13px}
+#printSheet .container-gap{border:0!important;width:13px!important;min-width:13px!important;padding:0!important;background:#fff!important}
 #printSheet .footnote{border:0!important;font-size:8px;font-style:italic;color:#555;padding:5px 0!important}
 }
 .print-title{display:none}
@@ -96,7 +97,7 @@ function buildPrintSheet(){
  const d=getForm(),active=['Entrée plein','Entrée vide','Sortie plein','Sortie vide'].indexOf(d.movement);
  const heads=['ENTRÉE PLEIN','ENTRÉE VIDE','SORTIE PLEIN','SORTIE VIDE'];
  const row=(n,label,value)=>'<tr><td class="row-label">'+n+' '+label+'</td>'+heads.map((_,i)=>'<td colspan="1" class="data-cell '+(i===active?'':'unused')+'">'+(i===active?esc(value):'')+'</td>').join('')+'</tr>';
- const chars=[...d.container.padEnd(11,' ').slice(0,11)].map(ch=>'<td class="container-char">'+(ch===' '?'&nbsp;':esc(ch))+'</td>').join('');
+ const chars=[...d.container.padEnd(11,' ').slice(0,11)].map((ch,i)=>'<td class="container-char">'+(ch===' '?'&nbsp;':esc(ch))+'</td>'+([3,9].includes(i)?'<td class="container-gap" aria-hidden="true"></td>':'')).join('');
  byId('printSheet').innerHTML='<table><colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>'+
  '<tr><td class="brand" rowspan="2">TRANSPORTS<small>LOUIS &amp; FILS</small></td><td class="main-title" colspan="4">AVIS DE MOUVEMENT PORTUAIRE</td></tr>'+
  '<tr><td class="vehicle" colspan="2">N° TRACTEUR : '+esc(d.tractor)+'</td><td class="vehicle" colspan="2">N° REMORQUE : '+esc(d.trailer)+'</td></tr>'+
