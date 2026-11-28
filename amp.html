@@ -46,7 +46,7 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 #printSheet .analysis{text-align:center;font-weight:900;height:17px}
 #printSheet .movement{text-align:center;font-weight:900;height:23px}
 #printSheet .instruction{text-align:center;font-size:7px;font-weight:700;height:13px}
-#printSheet .row-label{width:23%!important;max-width:23%!important;box-sizing:border-box!important;font-weight:900!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;line-height:1.05!important;padding:2px 3px!important;font-size:7px!important}
+#printSheet .row-label{width:23%!important;max-width:23%!important;box-sizing:border-box!important;font-weight:900!important;text-align:left!important;white-space:normal!important;overflow:hidden!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.05!important;padding:2px 3px!important;font-size:10px!important;vertical-align:middle!important}
 #printSheet .data-cell{text-align:center;font-weight:700;height:25px;white-space:nowrap;overflow:hidden;line-height:1.1}
 #printSheet .vehicle{white-space:nowrap;overflow:hidden;line-height:1.1}
 #printSheet .unused{background-color:#ededed!important;background-image:linear-gradient(to bottom right,transparent calc(50% - .4px),#737373 50%,transparent calc(50% + .4px))!important;color:#555!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -120,6 +120,22 @@ function fitPrintCells(){
   const width=cell.clientWidth-parseFloat(style.paddingLeft||0)-parseFloat(style.paddingRight||0)-4;
   if(width<=0)return;
   const weight=style.fontWeight||'700',family=style.fontFamily||'Arial';
+  if(cell.classList.contains('row-label')){
+   const words=value.split(/\s+/),height=cell.clientHeight-4;
+   let chosen=8;
+   for(let size=16;size>=8;size--){
+    ctx.font=weight+' '+size+'px '+family;
+    let lines=1,line='';
+    for(const word of words){
+     const candidate=line?line+' '+word:word;
+     if(ctx.measureText(candidate).width>width&&line){lines++;line=word;}else{line=candidate;}
+    }
+    if(lines*(size*1.05)<=height){chosen=size;break;}
+   }
+   cell.style.whiteSpace='normal';cell.style.overflow='hidden';
+   cell.style.fontSize=chosen+'px';cell.style.lineHeight='1.05';
+   continue;
+  }
   let size=18;
   ctx.font=weight+' '+size+'px '+family;
   while(size>7&&ctx.measureText(value).width>width){size--;ctx.font=weight+' '+size+'px '+family;}
