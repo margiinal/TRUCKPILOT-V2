@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<script>
+(function(){const p='mytruck_mate_v2::',s=Storage.prototype,g=s.getItem,w=s.setItem,r=s.removeItem,c=s.clear,k=s.key;s.getItem=function(x){return g.call(this,p+String(x))};s.setItem=function(x,v){return w.call(this,p+String(x),String(v))};s.removeItem=function(x){return r.call(this,p+String(x))};s.clear=function(){for(let i=this.length-1;i>=0;i--){const x=k.call(this,i);if(x&&x.startsWith(p))r.call(this,x)}};s.key=function(i){const a=[];for(let n=0;n<this.length;n++){const x=k.call(this,n);if(x&&x.startsWith(p))a.push(x.slice(p.length))}return a[i]??null}})();
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#031321">
+<title>MYTRUCK MATE — Avis de mouvement portuaire</title>
+<style>
+:root{--bg:#031321;--panel:#08263c;--panel2:#0b304a;--blue:#078fc9;--cyan:#19d5ff;--line:#17658a;--ink:#f3faff;--muted:#b3cddd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#124363 0,#031321 58%);color:var(--ink);font:15px Arial,Helvetica,sans-serif}.page{width:min(100%,960px);margin:auto;padding:10px 15px 35px}
+nav{display:flex;gap:12px;align-items:center;height:42px;color:var(--cyan);font-weight:800}nav a{color:inherit;text-decoration:none}
+.hero{padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(110deg,#075b83,#06243a 72%);box-shadow:0 8px 22px #0005;margin-bottom:14px}.eyebrow{font-size:11px;letter-spacing:1.8px;color:#a8edff;font-weight:900}.hero h1{font-size:clamp(22px,4vw,32px);margin:7px 0}.hero p{margin:0;color:#d3eaf7;font-size:13px}
+.panel{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#082a43,#041b2d);margin:12px 0;overflow:hidden;box-shadow:0 6px 20px #0004}.head{padding:12px 16px;background:linear-gradient(90deg,#075b83,#087eae 60%,#06446a);font-size:16px;font-weight:900}.body{padding:15px 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.field.wide{grid-column:1/-1}label{display:block;margin:0 0 6px 2px;font-size:12px;font-weight:800;color:#d9effa}
+input,select,textarea{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #397c9b;border-radius:9px;background:#041b2c;color:white;font:15px Arial}input:focus,select:focus,textarea:focus{outline:2px solid #16cfff66;border-color:var(--cyan)}textarea{resize:vertical}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.type{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid #3282a4;border-radius:11px;background:#061e30;color:#dff6ff;font-weight:800;font-size:13px;text-align:center;cursor:pointer;padding:7px}.type input{position:absolute;opacity:0;width:1px;height:1px}.type:has(input:checked){background:linear-gradient(#28dfff,#079bdb);border-color:#b1f5ff;color:#00283d;box-shadow:0 0 12px #00cfff55}
+.container-box{display:flex;gap:4px;justify-content:center;max-width:510px;margin:7px auto 0}.container-box input{width:100%;max-width:42px;min-width:0;height:48px;padding:2px;text-align:center;text-transform:uppercase;font-size:20px;font-weight:900;border-radius:6px}.container-box input:nth-child(4){margin-right:12px}.container-help{text-align:center;color:#9fc3d9;font-size:11px;margin-top:8px}
+.actions{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:9px;margin:15px 0}.btn{min-height:48px;border-radius:11px;border:1px solid #37bfe8;background:linear-gradient(180deg,#26d7ff,#078acb);color:#00273b;font-weight:900;font-size:14px;cursor:pointer;padding:10px}.btn.secondary{background:#0a304a;color:#dff6ff;border-color:#286b8b}.btn.danger{background:#3b1b27;color:#ffd8df;border-color:#a64b61}
+.status{min-height:20px;text-align:center;color:#8ce9b5;font-size:13px;margin:8px}.hint{font-size:11px;color:#a8c4d6;line-height:1.5;margin:8px 2px}
+.history-item{border:1px solid #1d6588;background:#061e30;border-radius:12px;padding:12px;margin:9px 0}.history-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.history-top strong{font-size:14px}.tag{font-size:10px;padding:5px 8px;border-radius:20px;background:#0b5276;color:#dff8ff}.history-meta{font-size:12px;color:#b5ccdc;margin:7px 0}.history-actions{display:flex;gap:7px}.history-actions button{flex:1;min-height:36px;border:1px solid #28789c;border-radius:8px;background:#0b3048;color:#e5f7ff;font-weight:800}
+#empty{color:#a8c4d6;text-align:center;padding:16px}
+@media(max-width:600px){.page{padding:7px 9px 25px}.hero{padding:16px}.body{padding:12px}.types{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{gap:9px}.actions{grid-template-columns:1fr 1fr}.actions .btn:first-child{grid-column:1/-1}.container-box{gap:3px}.container-box input{height:43px;font-size:17px}.container-box input:nth-child(4){margin-right:7px}}
+@media print{body{background:#fff!important;color:#111!important}.page{width:100%;max-width:none;padding:0}.no-print,nav,.hero,.history-panel,.actions,.status,.hint{display:none!important}.panel{background:#fff!important;color:#111!important;box-shadow:none;border:1px solid #555;break-inside:avoid;margin:7px 0}.head{background:#e6f1f6!important;color:#111!important}.body{padding:10px}.field label{color:#111!important}input,select,textarea{background:#fff!important;color:#111!important;border:1px solid #777!important;min-height:30px;padding:5px;font-size:11px}.types{grid-template-columns:repeat(4,1fr)}.type{background:#fff!important;color:#111!important;border:1px solid #777;min-height:30px}.type:has(input:checked){font-weight:900}.container-box input{height:32px;font-size:15px}.container-help{color:#333}.print-title{display:block!important}.page:after{content:'MYTRUCK MATE — Avis de mouvement portuaire';display:block;text-align:center;font-size:9px;color:#555;margin-top:8px}}
+.print-title{display:none}
+</style></head>
+<body><main class="page">
+<nav class="no-print"><a href="index.html">← Accueil</a><span>›</span><span>AMP</span></nav>
+<header class="hero"><div class="eyebrow">MYTRUCK MATE · OUTIL PORTUAIRE</div><h1>📦 Avis de mouvement portuaire</h1><p>Crée, conserve et imprime les informations de mouvement d'un conteneur.</p></header>
+<div class="print-title"><h2>AVIS DE MOUVEMENT PORTUAIRE (AMP)</h2></div>
+<form id="ampForm">
+<section class="panel"><div class="head">1. Type de mouvement</div><div class="body"><div class="types">
+<label class="type"><input type="radio" name="movement" value="Entrée plein" required>Entrée plein</label>
+<label class="type"><input type="radio" name="movement" value="Entrée vide">Entrée vide</label>
+<label class="type"><input type="radio" name="movement" value="Sortie plein">Sortie plein</label>
+<label class="type"><input type="radio" name="movement" value="Sortie vide">Sortie vide</label>
+</div></div></section>
+<section class="panel"><div class="head">2. Identification du conteneur</div><div class="body">
+<div class="field"><label>Numéro de conteneur (4 lettres + 7 chiffres)</label><div class="container-box" id="containerBox"></div><div class="container-help">Exemple : ABCU 123456 7 — 11 caractères</div></div>
+<div class="grid" style="margin-top:15px">
+<div class="field"><label for="size">Taille / type</label><select id="size"><option value="">Sélectionner</option><option>20 D</option><option>20 HC</option><option>20 RE</option><option>20 OT</option><option>40 D</option><option>40 HC</option><option>40 RE</option><option>40 OT</option></select></div>
+<div class="field"><label for="weight">Poids brut (kg)</label><input id="weight" type="number" min="0" step="1" placeholder="Ex. 24500"></div>
+<div class="field"><label for="line">Armement / ligne</label><input id="line" maxlength="80" placeholder="Armement"></div>
+<div class="field"><label for="reference">Référence</label><input id="reference" maxlength="80" placeholder="Référence dossier"></div>
+</div></div></section>
+<section class="panel"><div class="head">3. Informations portuaires et logistiques</div><div class="body"><div class="grid">
+<div class="field"><label for="terminal">Terminal</label><input id="terminal" maxlength="100" placeholder="Terminal portuaire"></div>
+<div class="field"><label for="donor">Donneur d'ordre</label><input id="donor" maxlength="100" placeholder="Société donneuse d'ordre"></div>
+<div class="field"><label for="carrier">Transporteur</label><input id="carrier" maxlength="100" placeholder="Société de transport"></div>
+<div class="field"><label for="consignee">Consignataire</label><input id="consignee" maxlength="100" placeholder="Consignataire"></div>
+<div class="field"><label for="destination">Destination</label><input id="destination" maxlength="100" placeholder="Ville / dépôt / client"></div>
+<div class="field"><label for="discharge">Port de déchargement</label><input id="discharge" maxlength="100" placeholder="Port"></div>
+<div class="field"><label for="ship">Navire</label><input id="ship" maxlength="100" placeholder="Nom du navire"></div>
+<div class="field"><label for="voyage">Voyage</label><input id="voyage" maxlength="60" placeholder="N° voyage"></div>
+<div class="field"><label for="date">Date du mouvement</label><input id="date" type="date" required></div>
+<div class="field"><label for="time">Heure prévue (facultatif)</label><input id="time" type="time"></div>
+<div class="field wide"><label for="notes">Observations</label><textarea id="notes" rows="3" maxlength="1000" placeholder="Informations complémentaires…"></textarea></div>
+</div></div></section>
+<div class="actions no-print"><button class="btn" id="save" type="submit">✓ Enregistrer l'AMP</button><button class="btn secondary" id="new" type="button">＋ Nouveau</button><button class="btn secondary" id="print" type="button">▣ Imprimer / PDF</button></div>
+<div class="status no-print" id="status" role="status" aria-live="polite"></div>
+<p class="hint no-print">Les avis sont enregistrés localement sur cet appareil dans cette version de test V2. Vérifie les informations avant impression : ce formulaire ne remplace pas les consignes officielles du terminal ou de l'armateur.</p>
+</form>
+<section class="panel history-panel no-print"><div class="head">4. Historique des AMP enregistrés</div><div class="body"><div id="history"></div><div id="empty">Aucun avis enregistré pour le moment.</div></div></section>
+</main>
+<script>
+const KEY='mytruck_amp_records_v1',byId=id=>document.getElementById(id),fields=['size','weight','line','reference','terminal','donor','carrier','consignee','destination','discharge','ship','voyage','date','time','notes'];let editingId=null;
+const box=byId('containerBox');
+for(let i=0;i<11;i++){const el=document.createElement('input');el.maxLength=1;el.autocomplete='off';el.inputMode=i<4?'text':'numeric';el.setAttribute('aria-label','Caractère '+(i+1)+' du conteneur');el.dataset.index=i;el.addEventListener('input',()=>{el.value=el.value.toUpperCase().replace(i<4?/[^A-Z]/g:/[^0-9]/g).slice(-1);if(el.value&&box.children[i+1])box.children[i+1].focus()});el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&box.children[i-1])box.children[i-1].focus();if(e.key==='ArrowLeft'&&box.children[i-1])box.children[i-1].focus();if(e.key==='ArrowRight'&&box.children[i+1])box.children[i+1].focus()});el.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);if(t.length){e.preventDefault();[...t].forEach((c,n)=>{if(box.children[n])box.children[n].value=c});box.children[Math.min(t.length,10)].focus()}});box.appendChild(el)}
+function getContainer(){return [...box.children].map(x=>x.value).join('')}
+function setContainer(v=''){[...box.children].forEach((x,i)=>x.value=(v[i]||''))}
+function list(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function getForm(){const movement=document.querySelector('input[name="movement"]:checked')?.value||'';const d={id:editingId||('amp-'+Date.now()),movement,container:getContainer(),createdAt:new Date().toISOString()};fields.forEach(k=>d[k]=byId(k).value.trim());return d}
+function valid(d){if(!d.movement)return 'Choisis le type de mouvement.';if(!/^[A-Z]{4}[0-9]{7}$/.test(d.container))return 'Le numéro de conteneur doit contenir 4 lettres suivies de 7 chiffres.';if(!d.size)return 'Choisis la taille / le type du conteneur.';if(!d.terminal)return 'Renseigne le terminal.';if(!d.date)return 'Renseigne la date du mouvement.';return ''}
+function clearForm(){byId('ampForm').reset();setContainer();editingId=null;byId('status').textContent='Nouveau formulaire prêt.';byId('save').textContent='✓ Enregistrer l\'AMP';byId('date').value=new Date().toISOString().slice(0,10)}
+function renderHistory(){const items=list().sort((a,b)=>(b.date||'').localeCompare(a.date||''));const host=byId('history');host.replaceChildren();byId('empty').hidden=items.length>0;items.forEach(d=>{const card=document.createElement('article');card.className='history-item';const top=document.createElement('div');top.className='history-top';const title=document.createElement('strong');title.textContent=d.container+' · '+d.movement;const tag=document.createElement('span');tag.className='tag';tag.textContent=d.date||'';top.append(title,tag);const meta=document.createElement('div');meta.className='history-meta';meta.textContent=[d.terminal,d.destination,d.size].filter(Boolean).join(' · ');const actions=document.createElement('div');actions.className='history-actions';[['Ouvrir',()=>load(d)],['Imprimer',()=>{load(d);window.print()}],['Supprimer',()=>remove(d.id)]].forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);actions.appendChild(b)});card.append(top,meta,actions);host.appendChild(card)})}
+function load(d){editingId=d.id;document.querySelectorAll('input[name="movement"]').forEach(x=>x.checked=x.value===d.movement);setContainer(d.container);fields.forEach(k=>byId(k).value=d[k]||'');byId('save').textContent='✓ Mettre à jour l\'AMP';byId('status').textContent='Avis chargé : '+d.container;window.scrollTo({top:0,behavior:'smooth'})}
+function remove(id){if(!confirm('Supprimer définitivement cet avis AMP ?'))return;localStorage.setItem(KEY,JSON.stringify(list().filter(x=>x.id!==id)));if(editingId===id)clearForm();renderHistory();byId('status').textContent='Avis supprimé.'}
+byId('ampForm').addEventListener('submit',e=>{e.preventDefault();const d=getForm(),error=valid(d);if(error){byId('status').textContent=error;return}const items=list(),i=items.findIndex(x=>x.id===d.id);if(i>=0){d.createdAt=items[i].createdAt;d.updatedAt=new Date().toISOString();items[i]=d}else items.push(d);localStorage.setItem(KEY,JSON.stringify(items));editingId=d.id;byId('status').textContent='AMP enregistré sur cet appareil ✓';byId('save').textContent='✓ Mettre à jour l\'AMP';renderHistory()});
+byId('new').addEventListener('click',clearForm);byId('print').addEventListener('click',()=>{const error=valid(getForm());if(error){byId('status').textContent=error;return}window.print()});
+byId('date').value=new Date().toISOString().slice(0,10);renderHistory();
+</script>
+<script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
+</body></html>
