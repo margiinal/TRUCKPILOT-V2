@@ -83,6 +83,7 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 <div class="field"><label for="weight">Poids brut (kg)</label><input id="weight" type="number" min="0" step="1" placeholder="Ex. 24500"></div>
 <div class="field"><label for="line">Armement / ligne</label><input id="line" maxlength="80" placeholder="Armement"></div>
 <div class="field"><label for="reference">Référence</label><input id="reference" maxlength="80" placeholder="Référence dossier"></div>
+<div class="field"><label for="seal">N° de plomb</label><input id="seal" maxlength="50" placeholder="Plomb du conteneur"></div>
 </div></div></section>
 <section class="panel"><div class="head">3. Informations portuaires et logistiques</div><div class="body"><div class="grid">
 <div class="field"><label for="terminal">Terminal</label><input id="terminal" maxlength="100" placeholder="Terminal portuaire"></div>
@@ -105,7 +106,7 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 <section class="panel history-panel no-print"><div class="head">4. Historique des AMP enregistrés</div><div class="body"><div id="history"></div><div id="empty">Aucun avis enregistré pour le moment.</div></div></section>
 </main>
 <script>
-const KEY='mytruck_amp_records_v1',byId=id=>document.getElementById(id),fields=['size','weight','line','reference','terminal','donor','carrier','consignee','destination','discharge','tractor','trailer','ship','voyage','date','time','notes'];let editingId=null;
+const KEY='mytruck_amp_records_v1',byId=id=>document.getElementById(id),fields=['size','weight','line','reference','seal','terminal','donor','carrier','consignee','destination','discharge','tractor','trailer','ship','voyage','date','time','notes'];let editingId=null;
 const box=byId('containerBox');
 for(let i=0;i<11;i++){const el=document.createElement('input');el.maxLength=1;el.autocomplete='off';el.inputMode=i<4?'text':'numeric';el.setAttribute('aria-label','Caractère '+(i+1)+' du conteneur');el.dataset.index=i;el.addEventListener('input',()=>{el.value=el.value.toUpperCase().replace(i<4?/[^A-Z]/g:/[^0-9]/g).slice(-1);if(el.value&&box.children[i+1])box.children[i+1].focus()});el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&box.children[i-1])box.children[i-1].focus();if(e.key==='ArrowLeft'&&box.children[i-1])box.children[i-1].focus();if(e.key==='ArrowRight'&&box.children[i+1])box.children[i+1].focus()});el.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);if(t.length){e.preventDefault();[...t].forEach((c,n)=>{if(box.children[n])box.children[n].value=c});box.children[Math.min(t.length,10)].focus()}});box.appendChild(el)}
 
@@ -157,7 +158,7 @@ function buildPrintSheet(records){
   '<tr><td style="border:0"></td><td class="instruction" colspan="4">LE TRANSPORTEUR DOIT SE CONFORMER AUX INSTRUCTIONS PORTÉES PAR LE DONNEUR D’ORDRE</td></tr>'+
   row('1','TERMINAL',d.terminal)+row('2','DONNEUR D’ORDRE',d.donor)+row('3','TRANSPORTEUR',d.carrier)+
   '<tr class="container-row"><td class="row-label">4 CONTENEUR</td><td colspan="4"><table style="width:100%;border:0;border-collapse:collapse"><tr>'+chars+'</tr></table></td></tr>'+
-  row('5','TAILLE (20’/40’)',d.size)+row('6','ARMEMENT / LIGNE',d.line)+row('7','CONSIGNATAIRE',d.consignee)+row('8','RÉFÉRENCE',d.reference)+row('9','DESTINATION',d.destination)+row('10','NAVIRE / VOYAGE',[d.ship,d.voyage].filter(Boolean).join(' / '))+row('11','PORT DE DÉCHARGEMENT',d.discharge)+row('12','POIDS BRUT',d.weight?d.weight+' kg':'')+
+  row('5','TAILLE (20’/40’)',d.size)+row('6','ARMEMENT / LIGNE',d.line)+row('7','CONSIGNATAIRE',d.consignee)+row('8','RÉFÉRENCE / PLOMB',[d.reference,d.seal?('PLOMB : '+d.seal):''].filter(Boolean).join(' · '))+row('9','DESTINATION',d.destination)+row('10','NAVIRE / VOYAGE',[d.ship,d.voyage].filter(Boolean).join(' / '))+row('11','PORT DE DÉCHARGEMENT',d.discharge)+row('12','POIDS BRUT',d.weight?d.weight+' kg':'')+
   '<tr><td class="footnote" colspan="5">Les colonnes grisées ne sont pas utilisées. Le numéro de conteneur est réparti caractère par caractère sur toute la largeur.</td></tr></table>';
  };
  byId('printSheet').innerHTML=docs.map((d,i)=>'<section class="print-copy '+(docs.length===1?'single':(i===0?'with-divider':''))+'">'+makeTable(d)+'</section>').join('');
@@ -171,7 +172,7 @@ function applyDailyPrefill(){
   const d=JSON.parse(raw);
   localStorage.removeItem('mytruck_amp_prefill_v1');
   setContainer(String(d.container||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11));
-  ['size','tractor','trailer','donor','destination','date'].forEach(k=>{if(d[k]&&byId(k))byId(k).value=d[k]});
+  ['size','tractor','trailer','donor','destination','date'].forEach(k=>{if(d[k]&&byId(k))byId(k).value=d[k]});if(d.seal&&byId('seal'))byId('seal').value=d.seal;
   byId('status').textContent='AMP prérempli depuis Ma journée : vérifie les informations, choisis le mouvement et complète le formulaire.';
   window.scrollTo({top:0,behavior:'smooth'});
  }catch(e){localStorage.removeItem('mytruck_amp_prefill_v1');}
@@ -200,7 +201,7 @@ byId('print').addEventListener('click',()=>{
  }
 });
 window.addEventListener('beforeprint',()=>{if(pendingSecondPrint){buildPrintSheet([pendingSecondPrint,getForm()])}else if(!byId('printSheet').innerHTML){buildPrintSheet([getForm()])}fitPrintCells()});
-byId('date').value=new Date().toISOString().slice(0,10);applyDailyPrefill();renderHistory();
+byId('date').value=new Date().toISOString().slice(0,10);applyDailyPrefill();document.querySelectorAll('input[name="movement"]').forEach(el=>el.addEventListener('change',()=>{if(el.checked&&el.value!=='Entrée plein')byId('seal').value=''}));renderHistory();
 </script>
 <script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
 </body></html>
