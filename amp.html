@@ -164,6 +164,18 @@ function buildPrintSheet(records){
 }
 function getContainer(){return [...box.children].map(x=>x.value).join('')}
 function setContainer(v=''){[...box.children].forEach((x,i)=>x.value=(v[i]||''))}
+function applyDailyPrefill(){
+ try{
+  const raw=localStorage.getItem('mytruck_amp_prefill_v1');
+  if(!raw)return;
+  const d=JSON.parse(raw);
+  localStorage.removeItem('mytruck_amp_prefill_v1');
+  setContainer(String(d.container||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11));
+  ['size','tractor','trailer','donor','destination','date'].forEach(k=>{if(d[k]&&byId(k))byId(k).value=d[k]});
+  byId('status').textContent='AMP prérempli depuis Ma journée : vérifie les informations, choisis le mouvement et complète le formulaire.';
+  window.scrollTo({top:0,behavior:'smooth'});
+ }catch(e){localStorage.removeItem('mytruck_amp_prefill_v1');}
+}
 function list(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
 function getForm(){const movement=document.querySelector('input[name="movement"]:checked')?.value||'';const d={id:editingId||('amp-'+Date.now()),movement,container:getContainer(),createdAt:new Date().toISOString()};fields.forEach(k=>d[k]=byId(k).value.trim());return d}
 function valid(d){if(!d.movement)return 'Choisis le type de mouvement.';if(!/^[A-Z]{4}[0-9]{7}$/.test(d.container))return 'Le numéro de conteneur doit contenir 4 lettres suivies de 7 chiffres.';if(!d.size)return 'Choisis la taille / le type du conteneur.';if(!d.terminal)return 'Renseigne le terminal.';if(!d.date)return 'Renseigne la date du mouvement.';return ''}
@@ -188,7 +200,7 @@ byId('print').addEventListener('click',()=>{
  }
 });
 window.addEventListener('beforeprint',()=>{if(pendingSecondPrint){buildPrintSheet([pendingSecondPrint,getForm()])}else if(!byId('printSheet').innerHTML){buildPrintSheet([getForm()])}fitPrintCells()});
-byId('date').value=new Date().toISOString().slice(0,10);renderHistory();
+byId('date').value=new Date().toISOString().slice(0,10);applyDailyPrefill();renderHistory();
 </script>
 <script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
 </body></html>
