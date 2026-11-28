@@ -37,7 +37,8 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 #printSheet .movement{text-align:center;font-weight:900;height:30px}
 #printSheet .instruction{text-align:center;font-size:8px;font-weight:700;height:20px}
 #printSheet .row-label{width:20%;font-weight:900;text-align:left}
-#printSheet .data-cell{text-align:center;font-weight:700;height:36px;overflow-wrap:anywhere}
+#printSheet .data-cell{text-align:center;font-weight:700;height:36px;white-space:nowrap;overflow:hidden;line-height:1.1}
+#printSheet .vehicle{white-space:nowrap;overflow:hidden;line-height:1.1}
 #printSheet .unused{background:#d9dde2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #printSheet .container-row td{height:40px;padding:0;text-align:center;font-weight:900}
 #printSheet .container-row .row-label{padding:5px 6px;text-align:left}
@@ -93,6 +94,22 @@ const box=byId('containerBox');
 for(let i=0;i<11;i++){const el=document.createElement('input');el.maxLength=1;el.autocomplete='off';el.inputMode=i<4?'text':'numeric';el.setAttribute('aria-label','Caractère '+(i+1)+' du conteneur');el.dataset.index=i;el.addEventListener('input',()=>{el.value=el.value.toUpperCase().replace(i<4?/[^A-Z]/g:/[^0-9]/g).slice(-1);if(el.value&&box.children[i+1])box.children[i+1].focus()});el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&box.children[i-1])box.children[i-1].focus();if(e.key==='ArrowLeft'&&box.children[i-1])box.children[i-1].focus();if(e.key==='ArrowRight'&&box.children[i+1])box.children[i+1].focus()});el.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);if(t.length){e.preventDefault();[...t].forEach((c,n)=>{if(box.children[n])box.children[n].value=c});box.children[Math.min(t.length,10)].focus()}});box.appendChild(el)}
 
 function esc(v){return String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
+function fitPrintCells(){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ byId('printSheet').querySelectorAll('.data-cell,.vehicle').forEach(cell=>{
+  const value=cell.textContent.trim();
+  if(!value)return;
+  const style=getComputedStyle(cell);
+  const width=cell.clientWidth-parseFloat(style.paddingLeft||0)-parseFloat(style.paddingRight||0)-4;
+  if(width<=0)return;
+  const weight=style.fontWeight||'700',family=style.fontFamily||'Arial';
+  let size=18;
+  ctx.font=weight+' '+size+'px '+family;
+  while(size>7&&ctx.measureText(value).width>width){size--;ctx.font=weight+' '+size+'px '+family;}
+  cell.style.fontSize=size+'px';
+ });
+}
 function buildPrintSheet(){
  const d=getForm(),active=['Entrée plein','Entrée vide','Sortie plein','Sortie vide'].indexOf(d.movement);
  const heads=['ENTRÉE PLEIN','ENTRÉE VIDE','SORTIE PLEIN','SORTIE VIDE'];
@@ -121,7 +138,7 @@ function load(d){editingId=d.id;document.querySelectorAll('input[name="movement"
 function remove(id){if(!confirm('Supprimer définitivement cet avis AMP ?'))return;localStorage.setItem(KEY,JSON.stringify(list().filter(x=>x.id!==id)));if(editingId===id)clearForm();renderHistory();byId('status').textContent='Avis supprimé.'}
 byId('ampForm').addEventListener('submit',e=>{e.preventDefault();const d=getForm(),error=valid(d);if(error){byId('status').textContent=error;return}const items=list(),i=items.findIndex(x=>x.id===d.id);if(i>=0){d.createdAt=items[i].createdAt;d.updatedAt=new Date().toISOString();items[i]=d}else items.push(d);localStorage.setItem(KEY,JSON.stringify(items));editingId=d.id;byId('status').textContent='AMP enregistré sur cet appareil ✓';byId('save').textContent='✓ Mettre à jour l\'AMP';renderHistory()});
 byId('new').addEventListener('click',clearForm);byId('print').addEventListener('click',()=>{const error=valid(getForm());if(error){byId('status').textContent=error;return}buildPrintSheet();window.print()});
-window.addEventListener('beforeprint',buildPrintSheet);
+window.addEventListener('beforeprint',()=>{buildPrintSheet();fitPrintCells()});
 byId('date').value=new Date().toISOString().slice(0,10);renderHistory();
 </script>
 <script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
