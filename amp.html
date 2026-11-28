@@ -72,7 +72,9 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 <div class="field"><label for="consignee">Consignataire</label><input id="consignee" maxlength="100" placeholder="Consignataire"></div>
 <div class="field"><label for="destination">Destination</label><input id="destination" maxlength="100" placeholder="Ville / dépôt / client"></div>
 <div class="field"><label for="discharge">Port de déchargement</label><input id="discharge" maxlength="100" placeholder="Port"></div>
-<div class="field"><label for="tractor">N° tracteur</label><input id="tractor" maxlength="30" placeholder="Immatriculation tracteur"></div>\n<div class="field"><label for="trailer">N° remorque</label><input id="trailer" maxlength="30" placeholder="Immatriculation remorque"></div>\n<div class="field"><label for="ship">Navire</label><input id="ship" maxlength="100" placeholder="Nom du navire"></div>
+<div class="field"><label for="tractor">N° tracteur</label><input id="tractor" maxlength="30" placeholder="Immatriculation tracteur"></div>
+<div class="field"><label for="trailer">N° remorque</label><input id="trailer" maxlength="30" placeholder="Immatriculation remorque"></div>
+<div class="field"><label for="ship">Navire</label><input id="ship" maxlength="100" placeholder="Nom du navire"></div>
 <div class="field"><label for="voyage">Voyage</label><input id="voyage" maxlength="60" placeholder="N° voyage"></div>
 <div class="field"><label for="date">Date du mouvement</label><input id="date" type="date" required></div>
 <div class="field"><label for="time">Heure prévue (facultatif)</label><input id="time" type="time"></div>
@@ -117,7 +119,8 @@ function renderHistory(){const items=list().sort((a,b)=>(b.date||'').localeCompa
 function load(d){editingId=d.id;document.querySelectorAll('input[name="movement"]').forEach(x=>x.checked=x.value===d.movement);setContainer(d.container);fields.forEach(k=>byId(k).value=d[k]||'');byId('save').textContent='✓ Mettre à jour l\'AMP';byId('status').textContent='Avis chargé : '+d.container;window.scrollTo({top:0,behavior:'smooth'})}
 function remove(id){if(!confirm('Supprimer définitivement cet avis AMP ?'))return;localStorage.setItem(KEY,JSON.stringify(list().filter(x=>x.id!==id)));if(editingId===id)clearForm();renderHistory();byId('status').textContent='Avis supprimé.'}
 byId('ampForm').addEventListener('submit',e=>{e.preventDefault();const d=getForm(),error=valid(d);if(error){byId('status').textContent=error;return}const items=list(),i=items.findIndex(x=>x.id===d.id);if(i>=0){d.createdAt=items[i].createdAt;d.updatedAt=new Date().toISOString();items[i]=d}else items.push(d);localStorage.setItem(KEY,JSON.stringify(items));editingId=d.id;byId('status').textContent='AMP enregistré sur cet appareil ✓';byId('save').textContent='✓ Mettre à jour l\'AMP';renderHistory()});
-byId('new').addEventListener('click',clearForm);byId('print').addEventListener('click',()=>{const error=valid(getForm());if(error){byId('status').textContent=error;return}buildPrintSheet();window.print()});\nwindow.addEventListener('beforeprint',buildPrintSheet);
+byId('new').addEventListener('click',clearForm);byId('print').addEventListener('click',()=>{const error=valid(getForm());if(error){byId('status').textContent=error;return}buildPrintSheet();window.print()});
+window.addEventListener('beforeprint',buildPrintSheet);
 byId('date').value=new Date().toISOString().slice(0,10);renderHistory();
 </script>
 <script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
