@@ -57,6 +57,8 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 <section id="printSheet" aria-hidden="true"></section>
 <form id="ampForm">
 <section class="panel"><div class="head">Identification du véhicule</div><div class="body"><div class="grid">
+<div class="field"><label for="tractor">N° tracteur</label><input id="tractor" maxlength="30" placeholder="Immatriculation tracteur"></div>
+<div class="field"><label for="trailer">N° remorque</label><input id="trailer" maxlength="30" placeholder="Immatriculation remorque"></div>
 </div></div></section>
 <section class="panel"><div class="head">1. Type de mouvement</div><div class="body"><div class="types">
 <label class="type"><input type="radio" name="movement" value="Entrée plein" required>Entrée plein</label>
@@ -79,8 +81,7 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 <div class="field"><label for="consignee">Consignataire</label><input id="consignee" maxlength="100" placeholder="Consignataire"></div>
 <div class="field"><label for="destination">Destination</label><input id="destination" maxlength="100" placeholder="Ville / dépôt / client"></div>
 <div class="field"><label for="discharge">Port de déchargement</label><input id="discharge" maxlength="100" placeholder="Port"></div>
-<div class="field"><label for="tractor">N° tracteur</label><input id="tractor" maxlength="30" placeholder="Immatriculation tracteur"></div>
-<div class="field"><label for="trailer">N° remorque</label><input id="trailer" maxlength="30" placeholder="Immatriculation remorque"></div>
+
 <div class="field"><label for="ship">Navire</label><input id="ship" maxlength="100" placeholder="Nom du navire"></div>
 <div class="field"><label for="voyage">Voyage</label><input id="voyage" maxlength="60" placeholder="N° voyage"></div>
 <div class="field"><label for="date">Date du mouvement</label><input id="date" type="date" required></div>
