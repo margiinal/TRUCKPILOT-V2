@@ -28,7 +28,7 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 .page>nav,.page>.hero,#ampForm,.history-panel{display:none!important}
 #printSheet{display:block!important;width:100%;color:#111}
 #printSheet .print-copy{height:143.5mm;width:100%;overflow:hidden;box-sizing:border-box;padding:0}
-#printSheet .print-copy.with-divider{border-bottom:1px solid #000}
+#printSheet .print-copy.with-divider{border-bottom:2px solid #000!important;background:linear-gradient(to bottom,transparent calc(100% - 2px),#000 calc(100% - 2px))!important;display:block;position:relative}
 #printSheet .print-copy table{height:100%;width:100%}
 #printSheet .print-copy td{padding:3px 4px}
 #printSheet .print-copy .vehicle{height:54px}
@@ -44,7 +44,7 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 #printSheet .analysis{text-align:center;font-weight:900;height:25px}
 #printSheet .movement{text-align:center;font-weight:900;height:30px}
 #printSheet .instruction{text-align:center;font-size:8px;font-weight:700;height:20px}
-#printSheet .row-label{width:20%;font-weight:900;text-align:left;white-space:nowrap;overflow:hidden;padding:4px 5px;font-size:9px}
+#printSheet .row-label{width:20%;font-weight:900;text-align:left;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere;word-break:normal;line-height:1.05;padding:3px 4px;font-size:9px}
 #printSheet .data-cell{text-align:center;font-weight:700;height:36px;white-space:nowrap;overflow:hidden;line-height:1.1}
 #printSheet .vehicle{white-space:nowrap;overflow:hidden;line-height:1.1}
 #printSheet .unused{background-color:#ededed!important;background-image:linear-gradient(to bottom right,transparent calc(50% - .4px),#737373 50%,transparent calc(50% + .4px))!important;color:#555!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
