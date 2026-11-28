@@ -21,7 +21,29 @@ input,select,textarea{width:100%;min-width:0;min-height:43px;padding:10px 12px;b
 .history-item{border:1px solid #1d6588;background:#061e30;border-radius:12px;padding:12px;margin:9px 0}.history-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.history-top strong{font-size:14px}.tag{font-size:10px;padding:5px 8px;border-radius:20px;background:#0b5276;color:#dff8ff}.history-meta{font-size:12px;color:#b5ccdc;margin:7px 0}.history-actions{display:flex;gap:7px}.history-actions button{flex:1;min-height:36px;border:1px solid #28789c;border-radius:8px;background:#0b3048;color:#e5f7ff;font-weight:800}
 #empty{color:#a8c4d6;text-align:center;padding:16px}
 @media(max-width:600px){.page{padding:7px 9px 25px}.hero{padding:16px}.body{padding:12px}.types{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{gap:9px}.actions{grid-template-columns:1fr 1fr}.actions .btn:first-child{grid-column:1/-1}.container-box{gap:3px}.container-box input{height:43px;font-size:17px}.container-box input:nth-child(4){margin-right:7px}}
-@media print{body{background:#fff!important;color:#111!important}.page{width:100%;max-width:none;padding:0}.no-print,nav,.hero,.history-panel,.actions,.status,.hint{display:none!important}.panel{background:#fff!important;color:#111!important;box-shadow:none;border:1px solid #555;break-inside:avoid;margin:7px 0}.head{background:#e6f1f6!important;color:#111!important}.body{padding:10px}.field label{color:#111!important}input,select,textarea{background:#fff!important;color:#111!important;border:1px solid #777!important;min-height:30px;padding:5px;font-size:11px}.types{grid-template-columns:repeat(4,1fr)}.type{background:#fff!important;color:#111!important;border:1px solid #777;min-height:30px}.type:has(input:checked){font-weight:900}.container-box input{height:32px;font-size:15px}.container-help{color:#333}.print-title{display:block!important}.page:after{content:'MYTRUCK MATE — Avis de mouvement portuaire';display:block;text-align:center;font-size:9px;color:#555;margin-top:8px}}
+@media print{
+@page{size:A4 landscape;margin:8mm}
+html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif}
+.page{width:100%;max-width:none;padding:0;margin:0}
+.page>nav,.page>.hero,#ampForm,.history-panel{display:none!important}
+#printSheet{display:block!important;width:100%;color:#111}
+#printSheet table{width:100%;border-collapse:collapse;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;font-size:9px}
+#printSheet td,#printSheet th{border:1px solid #111;padding:5px 6px;vertical-align:middle}
+#printSheet .brand{width:20%;text-align:center;font-size:18px;font-weight:900;line-height:1.4}
+#printSheet .brand small{display:block;font-size:12px}
+#printSheet .main-title{text-align:center;font-size:11px;font-weight:900}
+#printSheet .vehicle{height:48px;text-align:left;font-weight:700;vertical-align:top}
+#printSheet .analysis{text-align:center;font-weight:900;height:25px}
+#printSheet .movement{text-align:center;font-weight:900;height:30px}
+#printSheet .instruction{text-align:center;font-size:8px;font-weight:700;height:20px}
+#printSheet .row-label{width:20%;font-weight:900;text-align:left}
+#printSheet .data-cell{text-align:center;font-weight:700;height:36px;overflow-wrap:anywhere}
+#printSheet .unused{background:#d9dde2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printSheet .container-row td{height:40px;padding:0;text-align:center;font-weight:900}
+#printSheet .container-row .row-label{padding:5px 6px;text-align:left}
+#printSheet .container-char{font-size:13px}
+#printSheet .footnote{border:0!important;font-size:8px;font-style:italic;color:#555;padding:5px 0!important}
+}
 .print-title{display:none}
 </style></head>
 <body><main class="page">
