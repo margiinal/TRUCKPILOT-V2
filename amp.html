@@ -106,7 +106,8 @@ function buildPrintSheet(){
  row('5','TAILLE (20’/40’)',d.size)+row('6','ARMEMENT / LIGNE',d.line)+row('7','CONSIGNATAIRE',d.consignee)+row('8','RÉFÉRENCE',d.reference)+row('9','DESTINATION',d.destination)+row('10','NAVIRE / VOYAGE',[d.ship,d.voyage].filter(Boolean).join(' / '))+row('11','PORT DE DÉCHARGEMENT',d.discharge)+row('12','POIDS BRUT',d.weight?d.weight+' kg':'')+
  '<tr><td class="footnote" colspan="5">Les colonnes grisées ne sont pas utilisées. Le numéro de conteneur est réparti caractère par caractère sur toute la largeur.</td></tr></table>';
 }
-\nfunction getContainer(){return [...box.children].map(x=>x.value).join('')}
+
+function getContainer(){return [...box.children].map(x=>x.value).join('')}
 function setContainer(v=''){[...box.children].forEach((x,i)=>x.value=(v[i]||''))}
 function list(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
 function getForm(){const movement=document.querySelector('input[name="movement"]:checked')?.value||'';const d={id:editingId||('amp-'+Date.now()),movement,container:getContainer(),createdAt:new Date().toISOString()};fields.forEach(k=>d[k]=byId(k).value.trim());return d}
