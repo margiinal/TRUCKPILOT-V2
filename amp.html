@@ -27,7 +27,7 @@ input,select,textarea{width:100%;min-width:0;min-height:43px;padding:10px 12px;b
 <body><main class="page">
 <nav class="no-print"><a href="index.html">← Accueil</a><span>›</span><span>AMP</span></nav>
 <header class="hero"><div class="eyebrow">MYTRUCK MATE · OUTIL PORTUAIRE</div><h1>📦 Avis de mouvement portuaire</h1><p>Crée, conserve et imprime les informations de mouvement d'un conteneur.</p></header>
-<div class="print-title"><h2>AVIS DE MOUVEMENT PORTUAIRE (AMP)</h2></div>
+<section id="printSheet" aria-hidden="true"></section>
 <form id="ampForm">
 <section class="panel"><div class="head">1. Type de mouvement</div><div class="body"><div class="types">
 <label class="type"><input type="radio" name="movement" value="Entrée plein" required>Entrée plein</label>
@@ -50,7 +50,7 @@ input,select,textarea{width:100%;min-width:0;min-height:43px;padding:10px 12px;b
 <div class="field"><label for="consignee">Consignataire</label><input id="consignee" maxlength="100" placeholder="Consignataire"></div>
 <div class="field"><label for="destination">Destination</label><input id="destination" maxlength="100" placeholder="Ville / dépôt / client"></div>
 <div class="field"><label for="discharge">Port de déchargement</label><input id="discharge" maxlength="100" placeholder="Port"></div>
-<div class="field"><label for="ship">Navire</label><input id="ship" maxlength="100" placeholder="Nom du navire"></div>
+<div class="field"><label for="tractor">N° tracteur</label><input id="tractor" maxlength="30" placeholder="Immatriculation tracteur"></div>\n<div class="field"><label for="trailer">N° remorque</label><input id="trailer" maxlength="30" placeholder="Immatriculation remorque"></div>\n<div class="field"><label for="ship">Navire</label><input id="ship" maxlength="100" placeholder="Nom du navire"></div>
 <div class="field"><label for="voyage">Voyage</label><input id="voyage" maxlength="60" placeholder="N° voyage"></div>
 <div class="field"><label for="date">Date du mouvement</label><input id="date" type="date" required></div>
 <div class="field"><label for="time">Heure prévue (facultatif)</label><input id="time" type="time"></div>
@@ -63,10 +63,28 @@ input,select,textarea{width:100%;min-width:0;min-height:43px;padding:10px 12px;b
 <section class="panel history-panel no-print"><div class="head">4. Historique des AMP enregistrés</div><div class="body"><div id="history"></div><div id="empty">Aucun avis enregistré pour le moment.</div></div></section>
 </main>
 <script>
-const KEY='mytruck_amp_records_v1',byId=id=>document.getElementById(id),fields=['size','weight','line','reference','terminal','donor','carrier','consignee','destination','discharge','ship','voyage','date','time','notes'];let editingId=null;
+const KEY='mytruck_amp_records_v1',byId=id=>document.getElementById(id),fields=['size','weight','line','reference','terminal','donor','carrier','consignee','destination','discharge','tractor','trailer','ship','voyage','date','time','notes'];let editingId=null;
 const box=byId('containerBox');
 for(let i=0;i<11;i++){const el=document.createElement('input');el.maxLength=1;el.autocomplete='off';el.inputMode=i<4?'text':'numeric';el.setAttribute('aria-label','Caractère '+(i+1)+' du conteneur');el.dataset.index=i;el.addEventListener('input',()=>{el.value=el.value.toUpperCase().replace(i<4?/[^A-Z]/g:/[^0-9]/g).slice(-1);if(el.value&&box.children[i+1])box.children[i+1].focus()});el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value&&box.children[i-1])box.children[i-1].focus();if(e.key==='ArrowLeft'&&box.children[i-1])box.children[i-1].focus();if(e.key==='ArrowRight'&&box.children[i+1])box.children[i+1].focus()});el.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,11);if(t.length){e.preventDefault();[...t].forEach((c,n)=>{if(box.children[n])box.children[n].value=c});box.children[Math.min(t.length,10)].focus()}});box.appendChild(el)}
-function getContainer(){return [...box.children].map(x=>x.value).join('')}
+
+function esc(v){return String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
+function buildPrintSheet(){
+ const d=getForm(),active=['Entrée plein','Entrée vide','Sortie plein','Sortie vide'].indexOf(d.movement);
+ const heads=['ENTRÉE PLEIN','ENTRÉE VIDE','SORTIE PLEIN','SORTIE VIDE'];
+ const row=(n,label,value)=>'<tr><td class="row-label">'+n+' '+label+'</td>'+heads.map((_,i)=>'<td colspan="1" class="data-cell '+(i===active?'':'unused')+'">'+(i===active?esc(value):'')+'</td>').join('')+'</tr>';
+ const chars=[...d.container.padEnd(11,' ').slice(0,11)].map(ch=>'<td class="container-char">'+(ch===' '?'&nbsp;':esc(ch))+'</td>').join('');
+ byId('printSheet').innerHTML='<table><colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>'+
+ '<tr><td class="brand" rowspan="2">TRANSPORTS<small>LOUIS &amp; FILS</small></td><td class="main-title" colspan="4">AVIS DE MOUVEMENT PORTUAIRE</td></tr>'+
+ '<tr><td class="vehicle" colspan="2">N° TRACTEUR : '+esc(d.tractor)+'</td><td class="vehicle" colspan="2">N° REMORQUE : '+esc(d.trailer)+'</td></tr>'+
+ '<tr><td class="row-label" style="border-top:0;border-left:0;border-bottom:0"></td><td class="analysis" colspan="4">ANALYSE CONTENEUR SUR CHÂSSIS — RESPONSABILITÉ DU TRANSPORTEUR</td></tr>'+
+ '<tr><td style="border:0"></td>'+heads.map(h=>'<td class="movement">'+h+'</td>').join('')+'</tr>'+
+ '<tr><td style="border:0"></td><td class="instruction" colspan="4">LE TRANSPORTEUR DOIT SE CONFORMER AUX INSTRUCTIONS PORTÉES PAR LE DONNEUR D’ORDRE</td></tr>'+
+ row('1','TERMINAL',d.terminal)+row('2','DONNEUR D’ORDRE',d.donor)+row('3','TRANSPORTEUR',d.carrier)+
+ '<tr class="container-row"><td class="row-label">4 CONTENEUR</td><td colspan="4"><table style="width:100%;border:0;border-collapse:collapse"><tr>'+chars+'</tr></table></td></tr>'+
+ row('5','TAILLE (20’/40’)',d.size)+row('6','ARMEMENT / LIGNE',d.line)+row('7','CONSIGNATAIRE',d.consignee)+row('8','RÉFÉRENCE',d.reference)+row('9','DESTINATION',d.destination)+row('10','NAVIRE / VOYAGE',[d.ship,d.voyage].filter(Boolean).join(' / '))+row('11','PORT DE DÉCHARGEMENT',d.discharge)+row('12','POIDS BRUT',d.weight?d.weight+' kg':'')+
+ '<tr><td class="footnote" colspan="5">Les colonnes grisées ne sont pas utilisées. Le numéro de conteneur est réparti caractère par caractère sur toute la largeur.</td></tr></table>';
+}
+\nfunction getContainer(){return [...box.children].map(x=>x.value).join('')}
 function setContainer(v=''){[...box.children].forEach((x,i)=>x.value=(v[i]||''))}
 function list(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
 function getForm(){const movement=document.querySelector('input[name="movement"]:checked')?.value||'';const d={id:editingId||('amp-'+Date.now()),movement,container:getContainer(),createdAt:new Date().toISOString()};fields.forEach(k=>d[k]=byId(k).value.trim());return d}
@@ -76,7 +94,7 @@ function renderHistory(){const items=list().sort((a,b)=>(b.date||'').localeCompa
 function load(d){editingId=d.id;document.querySelectorAll('input[name="movement"]').forEach(x=>x.checked=x.value===d.movement);setContainer(d.container);fields.forEach(k=>byId(k).value=d[k]||'');byId('save').textContent='✓ Mettre à jour l\'AMP';byId('status').textContent='Avis chargé : '+d.container;window.scrollTo({top:0,behavior:'smooth'})}
 function remove(id){if(!confirm('Supprimer définitivement cet avis AMP ?'))return;localStorage.setItem(KEY,JSON.stringify(list().filter(x=>x.id!==id)));if(editingId===id)clearForm();renderHistory();byId('status').textContent='Avis supprimé.'}
 byId('ampForm').addEventListener('submit',e=>{e.preventDefault();const d=getForm(),error=valid(d);if(error){byId('status').textContent=error;return}const items=list(),i=items.findIndex(x=>x.id===d.id);if(i>=0){d.createdAt=items[i].createdAt;d.updatedAt=new Date().toISOString();items[i]=d}else items.push(d);localStorage.setItem(KEY,JSON.stringify(items));editingId=d.id;byId('status').textContent='AMP enregistré sur cet appareil ✓';byId('save').textContent='✓ Mettre à jour l\'AMP';renderHistory()});
-byId('new').addEventListener('click',clearForm);byId('print').addEventListener('click',()=>{const error=valid(getForm());if(error){byId('status').textContent=error;return}window.print()});
+byId('new').addEventListener('click',clearForm);byId('print').addEventListener('click',()=>{const error=valid(getForm());if(error){byId('status').textContent=error;return}buildPrintSheet();window.print()});\nwindow.addEventListener('beforeprint',buildPrintSheet);
 byId('date').value=new Date().toISOString().slice(0,10);renderHistory();
 </script>
 <script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
