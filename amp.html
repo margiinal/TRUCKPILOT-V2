@@ -27,23 +27,12 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 .page{width:100%;max-width:none;padding:0;margin:0}
 .page>nav,.page>.hero,#ampForm,.history-panel{display:none!important}
 #printSheet{display:block!important;width:100%;color:#111}
-#printSheet .print-copy{height:143.5mm;width:100%;display:block;overflow:hidden;box-sizing:border-box;padding:0;page-break-inside:avoid;break-inside:avoid}
-#printSheet .print-copy>table{height:auto!important;width:100%!important;max-width:100%!important;table-layout:fixed;border-collapse:collapse}
-#printSheet .print-copy td{padding:2px 3px!important;box-sizing:border-box}
-#printSheet .print-copy .brand{font-size:12px!important;line-height:1.15!important}
-#printSheet .print-copy .brand small{font-size:9px!important}
-#printSheet .print-copy .main-title{font-size:8px!important}
-#printSheet .print-copy .vehicle{height:38px!important;padding:3px 5px!important}
-#printSheet .print-copy .vehicle-label{font-size:7px!important;margin-bottom:2px!important}
-#printSheet .print-copy .vehicle-value{font-size:15px!important;letter-spacing:.3px!important}
-#printSheet .print-copy .analysis{height:14px!important;font-size:7px!important}
-#printSheet .print-copy .movement{height:22px!important;font-size:9px!important;padding:2px!important}
-#printSheet .print-copy .instruction{height:12px!important;font-size:6px!important}
-#printSheet .print-copy .row-label{font-size:7px!important;line-height:1.05!important;white-space:normal!important;overflow-wrap:anywhere;padding:2px 3px!important}
-#printSheet .print-copy .data-cell{height:18px!important;font-size:9px!important;padding:2px!important}
-#printSheet .print-copy .container-row td{height:23px!important;font-size:9px!important}
-#printSheet .print-copy .container-char{font-size:10px!important}
-#printSheet .print-copy .footnote{font-size:6px!important;padding:2px 0!important}
+#printSheet .print-copy{height:143.5mm;width:100%;overflow:hidden;box-sizing:border-box;padding:0}
+#printSheet .print-copy.with-divider{border-bottom:1px solid #000}
+#printSheet .print-copy table{height:100%;width:100%}
+#printSheet .print-copy td{padding:3px 4px}
+#printSheet .print-copy .vehicle{height:54px}
+#printSheet .print-copy .container-row td{height:32px}
 #printSheet table{width:100%;border-collapse:collapse;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;font-size:9px}
 #printSheet td,#printSheet th{border:1px solid #111;padding:5px 6px;vertical-align:middle}
 #printSheet .brand{width:20%;text-align:center;font-size:18px;font-weight:900;line-height:1.4}
@@ -153,7 +142,7 @@ function buildPrintSheet(records){
   row('5','TAILLE (20’/40’)',d.size)+row('6','ARMEMENT / LIGNE',d.line)+row('7','CONSIGNATAIRE',d.consignee)+row('8','RÉFÉRENCE',d.reference)+row('9','DESTINATION',d.destination)+row('10','NAVIRE / VOYAGE',[d.ship,d.voyage].filter(Boolean).join(' / '))+row('11','PORT DE DÉCHARGEMENT',d.discharge)+row('12','POIDS BRUT',d.weight?d.weight+' kg':'')+
   '<tr><td class="footnote" colspan="5">Les colonnes grisées ne sont pas utilisées. Le numéro de conteneur est réparti caractère par caractère sur toute la largeur.</td></tr></table>';
  };
- byId('printSheet').innerHTML=docs.map((d,i)=>'<section class="print-copy">'+makeTable(d)+'</section>').join('');
+ byId('printSheet').innerHTML=docs.map((d,i)=>'<section class="print-copy '+(i===0&&docs.length===2?'with-divider':'')+'">'+makeTable(d)+'</section>').join('');
 }
 function getContainer(){return [...box.children].map(x=>x.value).join('')}
 function setContainer(v=''){[...box.children].forEach((x,i)=>x.value=(v[i]||''))}
