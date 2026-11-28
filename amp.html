@@ -32,7 +32,7 @@ html,body{background:#fff!important;color:#111!important;margin:0!important;padd
 #printSheet .brand{width:20%;text-align:center;font-size:18px;font-weight:900;line-height:1.4}
 #printSheet .brand small{display:block;font-size:12px}
 #printSheet .main-title{text-align:center;font-size:11px;font-weight:900}
-#printSheet .vehicle{height:48px;text-align:left;font-weight:700;vertical-align:top}
+#printSheet .vehicle{height:48px;text-align:center!important;font-weight:800;vertical-align:middle!important;padding:8px 10px!important}
 #printSheet .analysis{text-align:center;font-weight:900;height:25px}
 #printSheet .movement{text-align:center;font-weight:900;height:30px}
 #printSheet .instruction{text-align:center;font-size:8px;font-weight:700;height:20px}
@@ -103,7 +103,7 @@ function esc(v){return String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&l
 function fitPrintCells(){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  if(!ctx)return;
- byId('printSheet').querySelectorAll('.data-cell,.vehicle').forEach(cell=>{
+ byId('printSheet').querySelectorAll('.data-cell,.vehicle,.movement').forEach(cell=>{
   const value=cell.textContent.trim();
   if(!value)return;
   const style=getComputedStyle(cell);
@@ -119,7 +119,7 @@ function fitPrintCells(){
 function buildPrintSheet(){
  const d=getForm(),active=['Entrée plein','Entrée vide','Sortie plein','Sortie vide'].indexOf(d.movement);
  const heads=['ENTRÉE PLEIN','ENTRÉE VIDE','SORTIE PLEIN','SORTIE VIDE'];
- const row=(n,label,value)=>'<tr><td class="row-label">'+n+' '+label+'</td>'+heads.map((_,i)=>'<td colspan="1" class="data-cell '+(i===active?'':'unused')+'">'+(i===active?esc(value):'')+'</td>').join('')+'</tr>';
+ const row=(n,label,value)=>'<tr><td class="row-label">'+n+' '+label+'</td>'+heads.map((_,i)=>'<td colspan="1" class="data-cell '+(i===active?'active-col':'unused')+'">'+(i===active?esc(value):'')+'</td>').join('')+'</tr>';
  const chars=[...d.container.padEnd(11,' ').slice(0,11)].map((ch,i)=>'<td class="container-char">'+(ch===' '?'&nbsp;':esc(ch))+'</td>'+([3,9].includes(i)?'<td class="container-gap" aria-hidden="true"></td>':'')).join('');
  byId('printSheet').innerHTML='<table><colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>'+
  '<tr><td class="brand" rowspan="2">TRANSPORTS<small>LOUIS &amp; FILS</small></td><td class="main-title" colspan="4">AVIS DE MOUVEMENT PORTUAIRE</td></tr>'+
