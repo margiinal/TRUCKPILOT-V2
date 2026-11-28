@@ -1,7 +1,7 @@
-const CACHE = 'mytruck-mate-v2-v8';
+const CACHE = 'mytruck-mate-v2-v9';
 const APP_FILES = [
  './','./index.html','./mytruck_mate_header.jpg','./icon.svg','./manifest.json',
- './ma_journee.html','./detail_journee.html','./feuille.html','./frais.html',
+ './ma_journee.html','./amp.html','./detail_journee.html','./feuille.html','./frais.html',
  './historique.html','./recapitulatif.html','./profil.html',
  './assets/3d/dashboard-icons.svg','./assets/3d/home-header-reference.webp','./assets/3d/home-scania-hero.webp','./assets/3d/detail-journee-apercu.svg',
  './assets/3d/documents-fond.svg','./assets/3d/food.svg','./assets/3d/fuel.svg',
