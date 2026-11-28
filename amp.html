@@ -119,7 +119,7 @@ function buildPrintSheet(){
  '<tr><td class="brand" rowspan="2">TRANSPORTS<small>LOUIS &amp; FILS</small></td><td class="main-title" colspan="4">AVIS DE MOUVEMENT PORTUAIRE</td></tr>'+
  '<tr><td class="vehicle" colspan="2">N° TRACTEUR : '+esc(d.tractor)+'</td><td class="vehicle" colspan="2">N° REMORQUE : '+esc(d.trailer)+'</td></tr>'+
  '<tr><td class="row-label" style="border-top:0;border-left:0;border-bottom:0"></td><td class="analysis" colspan="4">ANALYSE CONTENEUR SUR CHÂSSIS — RESPONSABILITÉ DU TRANSPORTEUR</td></tr>'+
- '<tr><td style="border:0"></td>'+heads.map(h=>'<td class="movement">'+h+'</td>').join('')+'</tr>'+
+ '<tr><td style="border:0"></td>'+heads.map((h,i)=>'<td class="movement '+(i===active?'':'unused')+'">'+h+'</td>').join('')+'</tr>'+
  '<tr><td style="border:0"></td><td class="instruction" colspan="4">LE TRANSPORTEUR DOIT SE CONFORMER AUX INSTRUCTIONS PORTÉES PAR LE DONNEUR D’ORDRE</td></tr>'+
  row('1','TERMINAL',d.terminal)+row('2','DONNEUR D’ORDRE',d.donor)+row('3','TRANSPORTEUR',d.carrier)+
  '<tr class="container-row"><td class="row-label">4 CONTENEUR</td><td colspan="4"><table style="width:100%;border:0;border-collapse:collapse"><tr>'+chars+'</tr></table></td></tr>'+
