@@ -22,11 +22,16 @@ input,select,textarea{width:100%;min-width:0;min-height:43px;padding:10px 12px;b
 #empty{color:#a8c4d6;text-align:center;padding:16px}
 @media(max-width:600px){.page{padding:7px 9px 25px}.hero{padding:16px}.body{padding:12px}.types{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{gap:9px}.actions{grid-template-columns:1fr 1fr}.actions .btn:first-child{grid-column:1/-1}.container-box{gap:3px}.container-box input{height:43px;font-size:17px}.container-box input:nth-child(4){margin-right:7px}}
 @media print{
-@page{size:A4 landscape;margin:8mm}
+@page{size:A4 portrait;margin:5mm}
 html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif}
 .page{width:100%;max-width:none;padding:0;margin:0}
 .page>nav,.page>.hero,#ampForm,.history-panel{display:none!important}
 #printSheet{display:block!important;width:100%;color:#111}
+#printSheet .print-copy{height:143.5mm;width:100%;overflow:hidden;box-sizing:border-box;padding:0}
+#printSheet .print-copy table{height:100%;width:100%}
+#printSheet .print-copy td{padding:3px 4px}
+#printSheet .print-copy .vehicle{height:54px}
+#printSheet .print-copy .container-row td{height:32px}
 #printSheet table{width:100%;border-collapse:collapse;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;font-size:9px}
 #printSheet td,#printSheet th{border:1px solid #111;padding:5px 6px;vertical-align:middle}
 #printSheet .brand{width:20%;text-align:center;font-size:18px;font-weight:900;line-height:1.4}
@@ -118,23 +123,26 @@ function fitPrintCells(){
   cell.style.fontSize=size+'px';
  });
 }
-function buildPrintSheet(){
- const d=getForm(),active=['Entrée plein','Entrée vide','Sortie plein','Sortie vide'].indexOf(d.movement);
+function buildPrintSheet(records){
+ const docs=Array.isArray(records)?records:[records||getForm()];
  const heads=['ENTRÉE PLEIN','ENTRÉE VIDE','SORTIE PLEIN','SORTIE VIDE'];
- const row=(n,label,value)=>'<tr><td class="row-label">'+n+' '+label+'</td>'+heads.map((_,i)=>'<td colspan="1" class="data-cell '+(i===active?'active-col':'unused')+'">'+(i===active?esc(value):'')+'</td>').join('')+'</tr>';
- const chars=[...d.container.padEnd(11,' ').slice(0,11)].map((ch,i)=>'<td class="container-char">'+(ch===' '?'&nbsp;':esc(ch))+'</td>'+([3,9].includes(i)?'<td class="container-gap" aria-hidden="true"></td>':'')).join('');
- byId('printSheet').innerHTML='<table><colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>'+
- '<tr><td class="brand" rowspan="2">TRANSPORTS<small>LOUIS &amp; FILS</small></td><td class="main-title" colspan="4">AVIS DE MOUVEMENT PORTUAIRE</td></tr>'+
- '<tr><td class="vehicle" colspan="2"><div class="vehicle-label">N° TRACTEUR</div><div class="vehicle-value">'+esc(d.tractor)+'</div></td><td class="vehicle" colspan="2"><div class="vehicle-label">N° REMORQUE</div><div class="vehicle-value">'+esc(d.trailer)+'</div></td></tr>'+
- '<tr><td class="row-label" style="border-top:0;border-left:0;border-bottom:0"></td><td class="analysis" colspan="4">ANALYSE CONTENEUR SUR CHÂSSIS — RESPONSABILITÉ DU TRANSPORTEUR</td></tr>'+
- '<tr><td style="border:0"></td>'+heads.map((h,i)=>'<td class="movement '+(i===active?'':'unused')+'">'+h+'</td>').join('')+'</tr>'+
- '<tr><td style="border:0"></td><td class="instruction" colspan="4">LE TRANSPORTEUR DOIT SE CONFORMER AUX INSTRUCTIONS PORTÉES PAR LE DONNEUR D’ORDRE</td></tr>'+
- row('1','TERMINAL',d.terminal)+row('2','DONNEUR D’ORDRE',d.donor)+row('3','TRANSPORTEUR',d.carrier)+
- '<tr class="container-row"><td class="row-label">4 CONTENEUR</td><td colspan="4"><table style="width:100%;border:0;border-collapse:collapse"><tr>'+chars+'</tr></table></td></tr>'+
- row('5','TAILLE (20’/40’)',d.size)+row('6','ARMEMENT / LIGNE',d.line)+row('7','CONSIGNATAIRE',d.consignee)+row('8','RÉFÉRENCE',d.reference)+row('9','DESTINATION',d.destination)+row('10','NAVIRE / VOYAGE',[d.ship,d.voyage].filter(Boolean).join(' / '))+row('11','PORT DE DÉCHARGEMENT',d.discharge)+row('12','POIDS BRUT',d.weight?d.weight+' kg':'')+
- '<tr><td class="footnote" colspan="5">Les colonnes grisées ne sont pas utilisées. Le numéro de conteneur est réparti caractère par caractère sur toute la largeur.</td></tr></table>';
+ const makeTable=d=>{
+  const active=['Entrée plein','Entrée vide','Sortie plein','Sortie vide'].indexOf(d.movement);
+  const row=(n,label,value)=>'<tr><td class="row-label">'+n+' '+label+'</td>'+heads.map((_,i)=>'<td class="data-cell '+(i===active?'active-col':'unused')+'">'+(i===active?esc(value):'')+'</td>').join('')+'</tr>';
+  const chars=[...d.container.padEnd(11,' ').slice(0,11)].map((ch,i)=>'<td class="container-char">'+(ch===' '?'&nbsp;':esc(ch))+'</td>'+([3,9].includes(i)?'<td class="container-gap" aria-hidden="true"></td>':'')).join('');
+  return '<table><colgroup><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>'+
+  '<tr><td class="brand" rowspan="2">TRANSPORTS<small>LOUIS &amp; FILS</small></td><td class="main-title" colspan="4">AVIS DE MOUVEMENT PORTUAIRE</td></tr>'+
+  '<tr><td class="vehicle" colspan="2"><div class="vehicle-label">N° TRACTEUR</div><div class="vehicle-value">'+esc(d.tractor)+'</div></td><td class="vehicle" colspan="2"><div class="vehicle-label">N° REMORQUE</div><div class="vehicle-value">'+esc(d.trailer)+'</div></td></tr>'+
+  '<tr><td class="row-label" style="border-top:0;border-left:0;border-bottom:0"></td><td class="analysis" colspan="4">ANALYSE CONTENEUR SUR CHÂSSIS — RESPONSABILITÉ DU TRANSPORTEUR</td></tr>'+
+  '<tr><td style="border:0"></td>'+heads.map((h,i)=>'<td class="movement '+(i===active?'':'unused')+'">'+h+'</td>').join('')+'</tr>'+
+  '<tr><td style="border:0"></td><td class="instruction" colspan="4">LE TRANSPORTEUR DOIT SE CONFORMER AUX INSTRUCTIONS PORTÉES PAR LE DONNEUR D’ORDRE</td></tr>'+
+  row('1','TERMINAL',d.terminal)+row('2','DONNEUR D’ORDRE',d.donor)+row('3','TRANSPORTEUR',d.carrier)+
+  '<tr class="container-row"><td class="row-label">4 CONTENEUR</td><td colspan="4"><table style="width:100%;border:0;border-collapse:collapse"><tr>'+chars+'</tr></table></td></tr>'+
+  row('5','TAILLE (20’/40’)',d.size)+row('6','ARMEMENT / LIGNE',d.line)+row('7','CONSIGNATAIRE',d.consignee)+row('8','RÉFÉRENCE',d.reference)+row('9','DESTINATION',d.destination)+row('10','NAVIRE / VOYAGE',[d.ship,d.voyage].filter(Boolean).join(' / '))+row('11','PORT DE DÉCHARGEMENT',d.discharge)+row('12','POIDS BRUT',d.weight?d.weight+' kg':'')+
+  '<tr><td class="footnote" colspan="5">Les colonnes grisées ne sont pas utilisées. Le numéro de conteneur est réparti caractère par caractère sur toute la largeur.</td></tr></table>';
+ };
+ byId('printSheet').innerHTML=docs.map((d,i)=>'<section class="print-copy">'+makeTable(d)+'</section>').join('');
 }
-
 function getContainer(){return [...box.children].map(x=>x.value).join('')}
 function setContainer(v=''){[...box.children].forEach((x,i)=>x.value=(v[i]||''))}
 function list(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
@@ -145,8 +153,22 @@ function renderHistory(){const items=list().sort((a,b)=>(b.date||'').localeCompa
 function load(d){editingId=d.id;document.querySelectorAll('input[name="movement"]').forEach(x=>x.checked=x.value===d.movement);setContainer(d.container);fields.forEach(k=>byId(k).value=d[k]||'');byId('save').textContent='✓ Mettre à jour l\'AMP';byId('status').textContent='Avis chargé : '+d.container;window.scrollTo({top:0,behavior:'smooth'})}
 function remove(id){if(!confirm('Supprimer définitivement cet avis AMP ?'))return;localStorage.setItem(KEY,JSON.stringify(list().filter(x=>x.id!==id)));if(editingId===id)clearForm();renderHistory();byId('status').textContent='Avis supprimé.'}
 byId('ampForm').addEventListener('submit',e=>{e.preventDefault();const d=getForm(),error=valid(d);if(error){byId('status').textContent=error;return}const items=list(),i=items.findIndex(x=>x.id===d.id);if(i>=0){d.createdAt=items[i].createdAt;d.updatedAt=new Date().toISOString();items[i]=d}else items.push(d);localStorage.setItem(KEY,JSON.stringify(items));editingId=d.id;byId('status').textContent='AMP enregistré sur cet appareil ✓';byId('save').textContent='✓ Mettre à jour l\'AMP';renderHistory()});
-byId('new').addEventListener('click',clearForm);byId('print').addEventListener('click',()=>{const error=valid(getForm());if(error){byId('status').textContent=error;return}buildPrintSheet();window.print()});
-window.addEventListener('beforeprint',()=>{buildPrintSheet();fitPrintCells()});
+let pendingSecondPrint=null;
+byId('new').addEventListener('click',()=>{pendingSecondPrint=null;byId('print').textContent='▣ Imprimer / PDF';clearForm()});
+byId('print').addEventListener('click',()=>{
+ const current=getForm(),error=valid(current);
+ if(error){byId('status').textContent=error;return}
+ if(pendingSecondPrint){
+  buildPrintSheet([pendingSecondPrint,current]);fitPrintCells();window.print();
+  pendingSecondPrint=null;byId('print').textContent='▣ Imprimer / PDF';byId('status').textContent='Les deux avis sont prêts à être imprimés.';return;
+ }
+ if(window.confirm('Souhaites-tu ajouter un deuxième avis différent sur la même feuille A4 ?')){
+  pendingSecondPrint=current;clearForm();byId('print').textContent='▣ Imprimer les 2 avis';byId('status').textContent='Saisis le deuxième avis, puis clique sur « Imprimer les 2 avis ». Le premier avis est conservé.';
+ }else{
+  buildPrintSheet([current]);fitPrintCells();window.print();
+ }
+});
+window.addEventListener('beforeprint',()=>{if(pendingSecondPrint){buildPrintSheet([pendingSecondPrint,getForm()])}else if(!byId('printSheet').innerHTML){buildPrintSheet([getForm()])}fitPrintCells()});
 byId('date').value=new Date().toISOString().slice(0,10);renderHistory();
 </script>
 <script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
